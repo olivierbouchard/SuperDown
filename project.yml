@@ -1,0 +1,312 @@
+# Projet Xcode de SuperDown, généré par XcodeGen : outils/compiler.sh (ou outils/xcodegen/bin/xcodegen).
+# SuperDown.xcodeproj n'est pas versionné : ce fichier fait foi.
+name: SuperDown
+options:
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/SuperDown.xcconfig
+  Release: Config/SuperDown.xcconfig
+packages:
+  SuperDownKit:
+    path: Packages/SuperDownKit
+targets:
+  SuperDown:
+    type: application
+    platform: macOS
+    sources:
+      - path: SuperDown
+    dependencies:
+      - package: SuperDownKit
+        product: SuperDownCore
+      - package: SuperDownKit
+        product: SuperDownEditor
+      - package: SuperDownKit
+        product: SuperDownSpace
+      - target: SuperDownFinderSync
+        embed: true
+      - target: SuperDownQuickLook
+        embed: true
+      - target: SuperDownThumbnail
+        embed: true
+    info:
+      path: SuperDown/Info.plist
+      properties:
+        CFBundleName: SuperDown
+        CFBundleDisplayName: SuperDown
+        CFBundleShortVersionString: $(SUPERDOWN_VERSION)
+        CFBundleVersion: $(SUPERDOWN_BUILD)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr]
+        LSMinimumSystemVersion: "26.0"
+        LSApplicationCategoryType: public.app-category.productivity
+        NSPrincipalClass: NSApplication
+        NSHumanReadableCopyright: ""
+        # Adresse du manifeste des mises à jour : SUPERDOWN_UPDATE_URL de Local.xcconfig (vide : pas de mises à jour).
+        SuperDownUpdateURL: $(SUPERDOWN_UPDATE_URL)
+        # Identifiant suivant d'une version pont (Q225) : SUPERDOWN_SUCCESSOR_BUNDLE_ID de Local.xcconfig (vide : aucun).
+        SuperDownSuccessorBundleID: $(SUPERDOWN_SUCCESSOR_BUNDLE_ID)
+        CFBundleURLTypes:
+          - CFBundleURLName: SuperDown
+            CFBundleURLSchemes:
+              - superdown
+        # Allocateur de mémoire plus économe (guide des apps Swift du propriétaire : moins de RAM au repos).
+        LSEnvironment:
+          MallocSpaceEfficient: "1"
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Markdown
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [net.daringfireball.markdown]
+            NSDocumentClass: $(PRODUCT_MODULE_NAME).Document
+          - CFBundleTypeName: Plain Text
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.plain-text]
+            NSDocumentClass: $(PRODUCT_MODULE_NAME).Document
+          - CFBundleTypeName: Source Code
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.swift-source
+              - public.python-script
+              - com.netscape.javascript-source
+              - com.microsoft.typescript
+              - public.json
+              - public.yaml
+              - public.shell-script
+              - public.zsh-script
+              - public.css
+              - public.html
+            NSDocumentClass: $(PRODUCT_MODULE_NAME).Document
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.daringfireball.markdown
+            UTTypeDescription: Markdown
+            UTTypeConformsTo: [public.plain-text]
+            UTTypeTagSpecification:
+              public.filename-extension: [md, markdown, mdown, mkd]
+          - UTTypeIdentifier: com.microsoft.typescript
+            UTTypeDescription: TypeScript
+            UTTypeConformsTo: [public.source-code]
+            UTTypeTagSpecification:
+              public.filename-extension: [ts]
+    settings:
+      base:
+        PRODUCT_NAME: SuperDown
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUPERDOWN_BUNDLE_ID)
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: $(SUPERDOWN_SIGN_IDENTITY)
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+        DEAD_CODE_STRIPPING: YES
+        # Un seul exécutable en Debug : la bibliothèque à part d'Xcode est refusée avec un certificat auto-signé.
+        ENABLE_DEBUG_DYLIB: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        LOCALIZATION_PREFERS_STRING_CATALOGS: NO
+        # Icône Icon Composer (claire Citron, sombre graphite, teintée) : SuperDown/Resources/AppIcon.icon.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    postBuildScripts:
+      - name: Alléger les polices de maths
+        script: |
+          set -euo pipefail
+          dossier="${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Resources/SwiftMath_SwiftMath.bundle/Contents/Resources/mathFonts.bundle"
+          if [[ -d "$dossier" ]]; then
+            find "$dossier" -type f \
+              ! -name "latinmodern-math.otf" \
+              ! -name "latinmodern-math.plist" \
+              ! -name "OFL.txt" \
+              ! -name "GUST-FONT-LICENSE.txt" \
+              ! -name "LICENSE" \
+              -delete
+          fi
+        basedOnDependencyAnalysis: false
+  SuperDownFinderSync:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: SuperDownFinderSync
+    dependencies:
+      - package: SuperDownKit
+        product: SuperDownCore
+    info:
+      path: SuperDownFinderSync/Info.plist
+      properties:
+        CFBundleName: SuperDownFinderSync
+        CFBundleDisplayName: SuperDown Finder Sync
+        CFBundleShortVersionString: $(SUPERDOWN_VERSION)
+        CFBundleVersion: $(SUPERDOWN_BUILD)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr]
+        CFBundlePackageType: XPC!
+        LSMinimumSystemVersion: "26.0"
+        LSUIElement: true
+        LSEnvironment:
+          MallocSpaceEfficient: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync
+    settings:
+      base:
+        PRODUCT_NAME: SuperDownFinderSync
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUPERDOWN_BUNDLE_ID).FinderSync
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        SWIFT_VERSION: "5"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: $(SUPERDOWN_SIGN_IDENTITY)
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+        DEAD_CODE_STRIPPING: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ENABLE_DEBUG_DYLIB: NO
+        CODE_SIGN_ENTITLEMENTS: SuperDownFinderSync/SuperDownFinderSync.entitlements
+  # Aperçu Quick Look des fichiers markdown (Q152) : la barre d'espace du Finder montre la page mise en forme. Aperçu
+  # « par données » : l'extension rend un PDF (SuperDownEditor/QuickLookPreview.swift), Quick Look l'affiche.
+  SuperDownQuickLook:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: SuperDownQuickLook
+    dependencies:
+      - package: SuperDownKit
+        product: SuperDownCore
+      - package: SuperDownKit
+        product: SuperDownEditor
+      - sdk: QuickLookUI.framework
+    info:
+      path: SuperDownQuickLook/Info.plist
+      properties:
+        CFBundleName: SuperDownQuickLook
+        CFBundleDisplayName: SuperDown Quick Look
+        CFBundleShortVersionString: $(SUPERDOWN_VERSION)
+        CFBundleVersion: $(SUPERDOWN_BUILD)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr]
+        CFBundlePackageType: XPC!
+        LSMinimumSystemVersion: "26.0"
+        LSUIElement: true
+        LSEnvironment:
+          MallocSpaceEfficient: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewProvider
+          NSExtensionAttributes:
+            QLIsDataBasedPreview: true
+            QLSupportsSearchableItems: false
+            # Les types markdown que l'app déclare (.md, .markdown, .mdown, .mkd : UTImportedTypeDeclarations).
+            QLSupportedContentTypes: [net.daringfireball.markdown]
+    settings:
+      base:
+        PRODUCT_NAME: SuperDownQuickLook
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUPERDOWN_BUNDLE_ID).QuickLook
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        SWIFT_VERSION: "5"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: $(SUPERDOWN_SIGN_IDENTITY)
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+        DEAD_CODE_STRIPPING: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ENABLE_DEBUG_DYLIB: NO
+        # Bac à sable obligatoire ; lecture seule de tout le disque pour les images à côté du fichier (sans quoi
+        # l'extension ne voit que le fichier aperçu) ; pas de réseau.
+        CODE_SIGN_ENTITLEMENTS: SuperDownQuickLook/SuperDownQuickLook.entitlements
+    postBuildScripts:
+      - name: Alléger les polices de maths
+        script: |
+          set -euo pipefail
+          dossier="${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Resources/SwiftMath_SwiftMath.bundle/Contents/Resources/mathFonts.bundle"
+          if [[ -d "$dossier" ]]; then
+            find "$dossier" -type f \
+              ! -name "latinmodern-math.otf" \
+              ! -name "latinmodern-math.plist" \
+              ! -name "OFL.txt" \
+              ! -name "GUST-FONT-LICENSE.txt" \
+              ! -name "LICENSE" \
+              -delete
+          fi
+        basedOnDependencyAnalysis: false
+  # Miniatures des fichiers markdown dans le Finder (2026-12-10, reportées par Q156) : le haut de la première page,
+  # sur fond clair (SuperDownEditor/QuickLookPreview.swift, `thumbnail`).
+  SuperDownThumbnail:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: SuperDownThumbnail
+    dependencies:
+      - package: SuperDownKit
+        product: SuperDownCore
+      - package: SuperDownKit
+        product: SuperDownEditor
+      - sdk: QuickLookThumbnailing.framework
+    info:
+      path: SuperDownThumbnail/Info.plist
+      properties:
+        CFBundleName: SuperDownThumbnail
+        CFBundleDisplayName: SuperDown Thumbnail
+        CFBundleShortVersionString: $(SUPERDOWN_VERSION)
+        CFBundleVersion: $(SUPERDOWN_BUILD)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr]
+        CFBundlePackageType: XPC!
+        LSMinimumSystemVersion: "26.0"
+        LSUIElement: true
+        LSEnvironment:
+          MallocSpaceEfficient: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.thumbnail
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ThumbnailProvider
+          NSExtensionAttributes:
+            QLThumbnailMinimumDimension: 16
+            # Les types markdown que l'app déclare (.md, .markdown, .mdown, .mkd : UTImportedTypeDeclarations).
+            QLSupportedContentTypes: [net.daringfireball.markdown]
+    settings:
+      base:
+        PRODUCT_NAME: SuperDownThumbnail
+        PRODUCT_BUNDLE_IDENTIFIER: $(SUPERDOWN_BUNDLE_ID).Thumbnail
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        SWIFT_VERSION: "5"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: $(SUPERDOWN_SIGN_IDENTITY)
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+        DEAD_CODE_STRIPPING: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ENABLE_DEBUG_DYLIB: NO
+        # Bac à sable obligatoire ; lecture seule de tout le disque pour les images à côté du fichier (sans quoi
+        # l'extension ne voit que le fichier aperçu) ; pas de réseau.
+        CODE_SIGN_ENTITLEMENTS: SuperDownThumbnail/SuperDownThumbnail.entitlements
+    postBuildScripts:
+      - name: Alléger les polices de maths
+        script: |
+          set -euo pipefail
+          dossier="${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Resources/SwiftMath_SwiftMath.bundle/Contents/Resources/mathFonts.bundle"
+          if [[ -d "$dossier" ]]; then
+            find "$dossier" -type f \
+              ! -name "latinmodern-math.otf" \
+              ! -name "latinmodern-math.plist" \
+              ! -name "OFL.txt" \
+              ! -name "GUST-FONT-LICENSE.txt" \
+              ! -name "LICENSE" \
+              -delete
+          fi
+        basedOnDependencyAnalysis: false
+schemes:
+  SuperDown:
+    build:
+      targets:
+        SuperDown: all
+        SuperDownFinderSync: all
+        SuperDownQuickLook: all
+        SuperDownThumbnail: all
+    run:
+      config: Debug

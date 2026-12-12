@@ -1,0 +1,10 @@
+// Copier ce fichier en Local.xcconfig (non versionné) et y mettre l'identité de l'appli.
+// Le certificat se crée avec outils/creer-certificat.sh.
+SUPERDOWN_BUNDLE_ID = com.example.superdown
+SUPERDOWN_SIGN_IDENTITY = SuperDown Dev
+// Adresse du manifeste des mises à jour automatiques. Laissée vide, l'app ne cherche pas de mise à jour.
+// Attention : dans un .xcconfig, « // » commence un commentaire, même au milieu d'une ligne. Écrire « https:/$()/ » :
+//   SUPERDOWN_UPDATE_URL = https:/$()/github.com/proprietaire/SuperDown/releases/latest/download/latest.json
+SUPERDOWN_UPDATE_URL =
+// Seulement pour une version pont vers un nouvel identifiant (Q225) : l'identifiant suivant. Laissé vide sinon.
+SUPERDOWN_SUCCESSOR_BUNDLE_ID =

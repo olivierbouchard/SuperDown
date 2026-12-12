@@ -1,0 +1,13 @@
+# Modèle de outils/publication.local (non versionné), lu par outils/publier.sh, outils/release-gitea.sh et
+# outils/distribuer.sh. Copier en outils/publication.local et remplacer les valeurs d'exemple.
+# Pont seulement (Q225) : un ancien serveur de publication que des apps installées lisent encore. Avec ces trois
+# lignes, publier.sh y envoie aussi la version (zip, DMG, son propre manifeste) ; sans elles, rien.
+#   serveur=<alias SSH>  racine=<dossier du site, qui contient generer.py et public/>  adresse=<adresse de l'app sur le site>
+# Forge Gitea des releases privées : adresse, dépôt (propriétaire/nom) et compte du jeton (git credential).
+gitea=https://git.example.com
+gitea_depot=proprietaire/SuperDown
+gitea_utilisateur=proprietaire
+# Dépôt public sur GitHub (outils/release-github.sh, Q223) : propriétaire/dépôt, et auteur de ses commits (de
+# préférence l'adresse « noreply » que donne GitHub, pour ne pas publier un vrai courriel).
+github_depot=proprietaire/SuperDown
+github_auteur="Nom <12345+nom@users.noreply.github.com>"

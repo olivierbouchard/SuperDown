@@ -1,0 +1,24 @@
+# La recherche, tenue dans son propre dépôt (outils/recuperer-recherche.sh)
+markdowneditor/
+
+# macOS
+.DS_Store
+
+# Xcode et Swift
+build.noindex/
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# Réglages locaux non versionnés (identifiant réel, certificat, adresses)
+Local.xcconfig
+outils/*.local
+
+# Outils téléchargés (outils/recuperer-xcodegen.sh)
+outils/xcodegen/
+
+# Projet Xcode généré par XcodeGen depuis project.yml
+SuperDown.xcodeproj/
+SuperDown/Info.plist

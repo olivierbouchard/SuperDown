@@ -1,0 +1,107 @@
+/* Barre latérale */
+"Favorites" = "Favoris";
+"missing" = "introuvable";
+"Add Subpage" = "Ajouter une sous-page";
+"More" = "Plus";
+"Rename" = "Renommer";
+"Duplicate" = "Dupliquer";
+"Move To…" = "Déplacer vers…";
+"Add to Favorites" = "Ajouter aux favoris";
+"Remove from Favorites" = "Retirer des favoris";
+"Pinned" = "Épinglés";
+"Pin to All Spaces" = "Épingler dans tous les Spaces";
+"Unpin" = "Retirer des épinglés";
+"Show in Finder" = "Afficher dans le Finder";
+"Delete" = "Supprimer";
+"New Page" = "Nouvelle page";
+"Remove Folder from Space" = "Retirer le dossier du Space";
+"Move" = "Déplacer";
+"Choose where to move this page. Its subpages move with it." = "Choisissez où déplacer cette page. Ses sous-pages la suivent.";
+"Filter by Type" = "Filtrer par type";
+"All" = "Tous";
+"Space too large to filter" = "Space trop grand pour filtrer";
+
+/* Page et fenêtre */
+"No page open" = "Aucune page ouverte";
+"Back" = "Précédent";
+"Forward" = "Suivant";
+"Raw Markdown" = "Markdown brut";
+"This page was changed in another app." = "Cette page a été modifiée dans une autre app.";
+"You have changes that aren't saved yet. Keep yours, or use the version on disk?" = "Vous avez des modifications pas encore enregistrées. Garder les vôtres, ou prendre la version du disque ?";
+"Keep My Version" = "Garder ma version";
+"Use the Other Version" = "Prendre l’autre version";
+"The version you don't keep is saved next to this page as “%@”." = "La version écartée est gardée à côté de cette page, sous le nom « %@ ».";
+"conflict" = "conflit";
+"This page couldn't be saved." = "Cette page n’a pas pu être enregistrée.";
+"A backup copy is in %@." = "Une copie de secours est dans %@.";
+"No backup copy could be made." = "Aucune copie de secours n’a pu être faite.";
+"Retry" = "Réessayer";
+"Save a Copy…" = "Enregistrer une copie…";
+"Discard" = "Abandonner";
+"Cancel" = "Annuler";
+"OK" = "OK";
+"Read Only" = "Lecture seule";
+"Unlock" = "Déverrouiller";
+"This page is locked in the Finder." = "Cette page est verrouillée dans le Finder.";
+"This page is read-only due to permissions or a read-only volume." = "Cette page est en lecture seule à cause de ses droits ou d’un volume en lecture seule.";
+"Unlock this page to edit it?" = "Déverrouiller cette page pour la modifier ?";
+"This page couldn't be unlocked." = "Cette page n’a pas pu être déverrouillée.";
+"Save with ⌘S" = "Enregistrer avec ⌘S";
+"This page was deleted in another app." = "Cette page a été effacée dans une autre app.";
+"Close Page" = "Fermer la page";
+"Do you want to save the changes you made to “%@”?" = "Voulez-vous enregistrer les modifications apportées à « %@ » ?";
+"Your changes will be lost if you don't save them." = "Vos modifications seront perdues si vous ne les enregistrez pas.";
+"Save" = "Enregistrer";
+"Don't Save" = "Ne pas enregistrer";
+
+/* Recherche */
+"Search pages in this Space" = "Chercher dans les pages de ce Space";
+"in text" = "dans le texte";
+"Open With" = "Ouvrir avec";
+"%@ (default)" = "%@ (par défaut)";
+"Move to Trash" = "Mettre à la corbeille";
+"Open With…" = "Ouvrir avec…";
+"Change Icon…" = "Changer l’icône…";
+"Search Icons" = "Chercher une icône";
+"Space Settings" = "Réglages du Space";
+"Title" = "Titre";
+"Search in this Space" = "Chercher dans ce Space";
+"No results" = "Aucun résultat";
+"Searching…" = "Recherche…";
+"Only the first %d results are shown" = "Seuls les %d premiers résultats sont affichés";
+"Line %d: %@" = "Ligne %d : %@";
+"Create a Space for this folder?" = "Créer un Space pour ce dossier ?";
+"A link asked SuperDown to open this folder. As a Space, SuperDown reads all its files and opens it again at each launch." = "Un lien demande à SuperDown d’ouvrir ce dossier. En Space, SuperDown lit tous ses fichiers et le rouvre à chaque lancement.";
+"Create Space" = "Créer le Space";
+"Cancel" = "Annuler";
+"SuperDown can’t open this folder as a Space" = "SuperDown ne peut pas ouvrir ce dossier en Space";
+"A link asked SuperDown to open this folder. For your safety, SuperDown never opens the whole disk, your whole home folder or a system folder as a Space. Choose a folder inside it instead." = "Un lien demande à SuperDown d’ouvrir ce dossier. Pour votre sécurité, SuperDown n’ouvre jamais en Space le disque entier, votre dossier personnel entier ou un dossier système. Choisissez plutôt un dossier qu’il contient.";
+"You have changes that aren't saved yet. Save a copy somewhere else, or close the page? If you close it, a backup copy of your text is kept." = "Vous avez des modifications pas encore enregistrées. Enregistrer une copie ailleurs, ou fermer la page ? Si vous la fermez, une copie de secours de votre texte est gardée.";
+"Linked from (%d)" = "Liens entrants (%d)";
+"Updated links in 1 page" = "Liens mis à jour dans 1 page";
+"Updated links in %d pages" = "Liens mis à jour dans %d pages";
+"Couldn’t update links in 1 page" = "Liens impossibles à mettre à jour dans 1 page";
+"Couldn’t update links in %d pages" = "Liens impossibles à mettre à jour dans %d pages";
+"Update Links" = "Mise à jour des liens";
+/* Versions des pages (Q152 10/11) */
+"Copy" = "Copier";
+"Restore" = "Restaurer";
+"Done" = "Terminé";
+"Versions" = "Versions";
+"Versions of “%@”" = "Versions de « %@ »";
+"No earlier versions yet. SuperDown keeps a version of the page while you edit it, at most every 10 minutes, and when you leave it." = "Pas encore de version précédente. SuperDown garde une version de la page pendant que vous l’écrivez, au plus toutes les 10 minutes, et quand vous la quittez.";
+"Copy the selected passage, or the whole version" = "Copier le passage sélectionné, ou toute la version";
+"This page is read-only." = "Cette page est en lecture seule.";
+"Replace the page with this version (you can undo it)" = "Remplacer la page par cette version (annulable)";
+"This version can't be shown (it isn't UTF-8 text)." = "Impossible d’afficher cette version (ce n’est pas du texte UTF-8).";
+"Page History" = "Historique de la page";
+"Restore Version" = "Restaurer la version";
+"Versions aren't available on this disk (network, read-only or exFAT)." = "Pas de versions sur ce disque (réseau, lecture seule ou exFAT).";
+
+/* Onglets de la barre du haut (Q190) */
+"New Tab" = "Nouvel onglet";
+"Close Tab" = "Fermer l’onglet";
+"Tabs" = "Onglets";
+"Show the Markdown text as it is in the file (⌃⌘M)" = "Afficher le texte markdown tel qu’il est dans le fichier (⌃⌘M)";
+
+"Diagram" = "Diagramme";

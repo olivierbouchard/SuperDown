@@ -1,0 +1,8 @@
+# Modèle de outils/motifs-prives.local (non versionné), lu par outils/depot-public.sh.
+# Une expression régulière étendue par ligne (grep -E), sans tenir compte de la casse : tout ce qui ne doit jamais
+# entrer dans le dépôt public (noms, courriels, domaines, serveurs, alias SSH, comptes, identifiants d'équipe Apple).
+# Les chemins personnels du dossier des comptes de macOS sont toujours cherchés en plus.
+prenom-nom
+mon-domaine\.example
+courriel@example\.com
+alias-ssh-du-serveur

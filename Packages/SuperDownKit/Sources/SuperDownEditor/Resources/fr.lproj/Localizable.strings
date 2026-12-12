@@ -1,0 +1,172 @@
+/* Textes fantômes */
+"Type '/' for commands" = "Tapez « / » pour les commandes";
+"Heading 1" = "Titre 1";
+"Heading 2" = "Titre 2";
+"Heading 3" = "Titre 3";
+"Heading 4" = "Titre 4";
+"Heading 5" = "Titre 5";
+"Heading 6" = "Titre 6";
+"To-do" = "À faire";
+"List" = "Liste";
+"Empty toggle" = "Bloc repliable vide";
+"Empty quote" = "Citation vide";
+
+/* Menu « / » */
+"Basic blocks" = "Blocs de base";
+"Suggestions" = "Suggestions";
+"Actions" = "Actions";
+"Turn into" = "Transformer en";
+"No results" = "Aucun résultat";
+"Text" = "Texte";
+"Just start writing with plain text" = "Écrivez simplement du texte";
+"Big section heading" = "Grand titre de section";
+"Medium section heading" = "Titre de sous-section";
+"Small section heading" = "Petit titre";
+"Smaller heading" = "Titre plus petit";
+"Smallest heading" = "Le plus petit titre";
+"Bulleted list" = "Liste à puces";
+"Create a simple bulleted list" = "Une liste simple";
+"Numbered list" = "Liste numérotée";
+"Create a list with numbering" = "Une liste avec des numéros";
+"To-do list" = "Liste de tâches";
+"Track tasks with a to-do list" = "Des cases à cocher";
+"Toggle List" = "Bloc repliable";
+"Toggles can hide and show content inside" = "Un bloc qu’on peut déplier et replier";
+"Quote" = "Citation";
+"Capture a quote" = "Un texte cité";
+"Divider" = "Séparateur";
+"Visually divide blocks" = "Une ligne entre deux blocs";
+"Code" = "Code";
+"Capture a code snippet" = "Un bloc de code";
+"Duplicate" = "Dupliquer";
+"Copy this block below" = "Copier ce bloc dessous";
+"Delete" = "Supprimer";
+"Remove this block" = "Retirer ce bloc";
+
+/* Lien */
+"Paste or type a link" = "Collez ou tapez un lien";
+"Link" = "Lien";
+"Edit link" = "Modifier le lien";
+"Page" = "Page";
+"Page name" = "Nom de la page";
+"Text shown" = "Texte affiché";
+
+/* Images */
+"Media" = "Médias";
+"Image" = "Image";
+"Upload an image from a file" = "Ajouter une image depuis un fichier";
+"Insert" = "Insérer";
+"Choose images to add to the page." = "Choisissez les images à ajouter à la page.";
+
+/* Tableaux */
+"Table" = "Tableau";
+"Add a simple table" = "Ajouter un tableau simple";
+"Add a row" = "Ajouter une ligne";
+"Add a column" = "Ajouter une colonne";
+"Insert Row Above" = "Insérer une ligne au-dessus";
+"Insert Row Below" = "Insérer une ligne au-dessous";
+"Insert Column Left" = "Insérer une colonne à gauche";
+"Insert Column Right" = "Insérer une colonne à droite";
+"Delete Row" = "Supprimer la ligne";
+"Delete Column" = "Supprimer la colonne";
+"Align Column" = "Aligner la colonne";
+"Left" = "À gauche";
+"Center" = "Au centre";
+"Right" = "À droite";
+
+/* Poignée ⋮⋮ et « + » dans la marge */
+"Drag to move, click to open the menu" = "Glisser pour déplacer, cliquer pour ouvrir le menu";
+"Block actions" = "Actions du bloc";
+"Click to add below, Option-click to add above" = "Clic : ajouter dessous ; ⌥-clic : ajouter au-dessus";
+"Add a block" = "Ajouter un bloc";
+
+/* Équations */
+"Advanced" = "Avancé";
+"Block equation" = "Équation";
+"Display a standalone math equation" = "Afficher une équation mathématique";
+"Inline equation" = "Équation dans le texte";
+"Insert a math equation in text" = "Insérer une équation dans le texte";
+"Type a LaTeX equation…" = "Taper une équation LaTeX…";
+"Preview" = "Aperçu";
+
+/* En-tête de la page (icône et couverture) */
+"Add cover" = "Ajouter une couverture";
+"Add icon" = "Ajouter une icône";
+"Change cover" = "Changer la couverture";
+"Change icon" = "Changer l’icône";
+"Choose" = "Choisir";
+"Choose an image for the page cover." = "Choisissez une image pour la couverture de la page.";
+"Emoji" = "Emoji";
+"Page cover" = "Couverture de la page";
+"Page icon" = "Icône de la page";
+"Pick an emoji" = "Choisir un emoji";
+"Remove cover" = "Retirer la couverture";
+"Remove icon" = "Retirer l’icône";
+
+"Open this link?" = "Ouvrir ce lien ?";
+"SuperDown doesn’t open apps or scripts" = "SuperDown n’ouvre ni app ni script";
+"This isn’t a web page or a page of this Space. Open it only if you trust where this document comes from." = "Ce n’est ni une page web ni une page de ce Space. Ne l’ouvrez que si vous avez confiance en la provenance de ce document.";
+"This link leads to a program. To run it, open it yourself from the Finder." = "Ce lien mène à un programme. Pour le lancer, ouvrez-le vous-même depuis le Finder.";
+"Open" = "Ouvrir";
+"Cancel" = "Annuler";
+"OK" = "OK";
+"Remote image not loaded" = "Image du web non chargée";
+
+/* Encadrés (> [!NOTE]) */
+"Note" = "Note";
+"Tip" = "Astuce";
+"Important" = "Important";
+"Warning" = "Attention";
+"Caution" = "Danger";
+"Callout" = "Encadré";
+"Make writing stand out" = "Un texte mis en avant";
+
+/* Notes de bas de page ([^1]) */
+"Footnote" = "Note de bas de page";
+"Add a numbered note at the end of the page" = "Ajouter une note numérotée en fin de page";
+
+"Loading pages…" = "Lecture des pages…";
+"No pages in this Space" = "Aucune page dans ce Space";
+"No matching pages" = "Aucune page de ce nom";
+"Click to switch between words and characters" = "Cliquer pour passer des mots aux caractères";
+"%@ word" = "%@ mot";
+"%@ words" = "%@ mots";
+"%@ character" = "%@ caractère";
+"%@ characters" = "%@ caractères";
+"%1$@ of %2$@ word" = "%1$@ sur %2$@ mot";
+"%1$@ of %2$@ words" = "%1$@ sur %2$@ mots";
+"%1$@ of %2$@ character" = "%1$@ sur %2$@ caractère";
+"%1$@ of %2$@ characters" = "%1$@ sur %2$@ caractères";
+
+/* Aperçu Quick Look d'un gros fichier : seul le début est montré (QuickLookPreview). */
+"Preview shows only the beginning of this file." = "L'aperçu ne montre que le début de ce fichier.";
+"Outline" = "Plan";
+"Heading level %d" = "Titre de niveau %d";
+
+/* Langage d'un bloc de code (CodeBlockControls) */
+"Change the language" = "Changer le langage";
+"Copy" = "Copier";
+"Copy the code" = "Copier le code";
+"Copied" = "Copié";
+"Plain text" = "Texte brut";
+
+/* Taille et texte alternatif des images (Q152, 11/11) */
+"Resize Image" = "Redimensionner l’image";
+"Edit Alt Text…" = "Modifier le texte alternatif…";
+"Edit Alt Text" = "Modifier le texte alternatif";
+"Describe the image" = "Décrire l’image";
+"Obsidian image embeds have no alt text." = "Les images intégrées à la manière d’Obsidian n’ont pas de texte alternatif.";
+/* Barre de mise en forme sur la sélection (FormattingBarController) */
+"Formatting" = "Mise en forme";
+"Bold" = "Gras";
+"Italic" = "Italique";
+"Underline" = "Souligné";
+"Strikethrough" = "Barré";
+"Inline code" = "Code en ligne";
+"Highlight" = "Surligné";
+
+/* Image à 100 % (Q178, issue #20) */
+"Actual Size" = "Taille réelle";
+
+"View Diagram" = "Voir le diagramme";
+"Show this Mermaid diagram in a window" = "Montrer ce diagramme Mermaid dans une fenêtre";

@@ -1,0 +1,3 @@
+// Version de SuperDown (réécrit par outils/publier.sh à chaque publication).
+SUPERDOWN_VERSION = 0.8.54
+SUPERDOWN_BUILD = 579

@@ -1,0 +1,42 @@
+SuperDown — installation
+========================
+
+English
+-------
+
+1. Requirements: macOS 26 or later, on a Mac with Apple silicon.
+2. Open SuperDown.dmg and drag SuperDown.app onto the Applications shortcut
+   (or unzip SuperDown.zip and move SuperDown.app to the Applications folder).
+   Download: @TELECHARGEMENT@
+3. The first time, macOS blocks the app: SuperDown is signed by its author but
+   not notarized by Apple. To open it:
+   - double-click SuperDown, close the warning;
+   - open System Settings › Privacy & Security, scroll down, and click
+     "Open Anyway" next to the message about SuperDown;
+   - confirm with your password.
+   (Or, in the Terminal: xattr -dr com.apple.quarantine /Applications/SuperDown.app)
+   Later versions install themselves (SuperDown › Check for Updates…).
+4. At the first launch, a short assistant sets the language and creates your
+   first Space: a folder of pages, each one a plain .md file.
+
+Français
+--------
+
+1. Prérequis : macOS 26 ou plus récent, sur un Mac avec puce Apple.
+2. Ouvrez SuperDown.dmg et glissez SuperDown.app sur le raccourci Applications
+   (ou décompressez SuperDown.zip et glissez SuperDown.app dans le dossier
+   Applications).
+   Téléchargement : @TELECHARGEMENT@
+3. La première fois, macOS bloque l'app : SuperDown est signée par son auteur,
+   mais pas certifiée (notarisée) par Apple. Pour l'ouvrir :
+   - double-cliquez sur SuperDown, fermez l'avertissement ;
+   - ouvrez Réglages Système › Confidentialité et sécurité, descendez, et
+     cliquez sur « Ouvrir quand même » à côté du message sur SuperDown ;
+   - confirmez avec votre mot de passe.
+   (Ou, dans le Terminal : xattr -dr com.apple.quarantine /Applications/SuperDown.app)
+   Les versions suivantes s'installent toutes seules (SuperDown › Rechercher
+   les mises à jour…).
+4. Au premier lancement, un court assistant règle la langue et crée votre
+   premier Space : un dossier de pages, chacune un simple fichier .md.
+
+L'app est en anglais, en français si macOS est en français.

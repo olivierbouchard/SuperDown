@@ -1,0 +1,10 @@
+{
+  "nom": "SuperDown",
+  "description": "A native markdown editor for the Mac, as smooth as Notion: the symbols stay hidden, and every page is a plain .md file.",
+  "plateforme": "Apple silicon",
+  "installation": [
+    "Open the disk image and drag SuperDown to Applications.",
+    "SuperDown is signed but not notarized by Apple. Before the first launch, paste this into Terminal:<br><code>xattr -dr com.apple.quarantine /Applications/SuperDown.app</code>",
+    "Open SuperDown: a short assistant creates your first Space. Later versions install themselves (SuperDown › Check for Updates…)."
+  ]
+}

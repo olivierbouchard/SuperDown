@@ -1,0 +1,12 @@
+// Réglages de build de SuperDown. L'identité de l'appli (identifiant, certificat de signature)
+// vient de Local.xcconfig, à la racine du dépôt, non versionné. Modèle : Local.example.xcconfig.
+SUPERDOWN_BUNDLE_ID = com.example.superdown
+SUPERDOWN_SIGN_IDENTITY = -
+// Adresse du manifeste des mises à jour (clé SuperDownUpdateURL de l'Info.plist). Vide : l'app ne cherche pas de
+// mise à jour. La vraie adresse est dans Local.xcconfig.
+SUPERDOWN_UPDATE_URL =
+// Version pont vers un nouvel identifiant (Q225) : l'identifiant suivant, accepté en mise à jour (même certificat),
+// et qui reçoit une copie des préférences. Vide en temps normal.
+SUPERDOWN_SUCCESSOR_BUNDLE_ID =
+#include "Version.xcconfig"
+#include? "../Local.xcconfig"

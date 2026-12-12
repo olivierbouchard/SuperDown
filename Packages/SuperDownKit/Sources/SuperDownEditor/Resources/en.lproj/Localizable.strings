@@ -1,0 +1,18 @@
+"Type '/' for commands" = "Type '/' for commands";
+
+/* Langage d'un bloc de code (CodeBlockControls) */
+"Change the language" = "Change the language";
+"Copy" = "Copy";
+"Copy the code" = "Copy the code";
+"Copied" = "Copied";
+"Plain text" = "Plain text";
+
+/* Taille et texte alternatif des images (Q152, 11/11) */
+"Resize Image" = "Resize Image";
+"Edit Alt Text…" = "Edit Alt Text…";
+"Edit Alt Text" = "Edit Alt Text";
+"Describe the image" = "Describe the image";
+"Obsidian image embeds have no alt text." = "Obsidian image embeds have no alt text.";
+
+/* Image à 100 % (Q178, issue #20) */
+"Actual Size" = "Actual Size";
