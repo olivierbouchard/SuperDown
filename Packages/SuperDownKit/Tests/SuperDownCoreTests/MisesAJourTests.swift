@@ -98,11 +98,123 @@ import Testing
         #expect(Updater.isNewer("0.3.0", than: "0.2.9"))
         #expect(!Updater.isNewer("0.2.0", than: "0.2.0"))
         #expect(!Updater.isNewer("0.1.9", than: "0.2.0"))
+        // Un nombre manquant compte pour 0 : sinon une app « 1.0 » se verrait proposer « 1.0.0 », c'est-à-dire elle-même.
+        #expect(!Updater.isNewer("1.0.0", than: "1.0"))
+        #expect(!Updater.isNewer("1.0", than: "1.0.0"))
+        #expect(!Updater.isNewer("1", than: "1.0.0"))
+        #expect(Updater.isNewer("1.0.1", than: "1.0"))
+        #expect(Updater.isNewer("1.1", than: "1.0.9"))
         let m = UpdateManifest(version: "0.2.1", url: URL(string: "https://example.com/a.zip")!, sha256: "",
                                minimumSystemVersion: "26.0", notes: "")
         #expect(Updater.isApplicable(m, current: "0.2.0", system: "26.4.1"))
         #expect(!Updater.isApplicable(m, current: "0.2.1", system: "26.4.1"), "pas plus récente")
         #expect(!Updater.isApplicable(m, current: "0.2.0", system: "15.7"), "macOS trop ancien")
+    }
+
+    // MARK: Copie sur le disque déjà remplacée
+
+    /// Une fausse app dont l'Info.plist annonce `version` (rien de signé : seul le fichier est lu).
+    private func copie(_ version: String) throws -> (app: URL, plist: URL) {
+        let app = dossier.appendingPathComponent("SuperDown.app")
+        let plist = app.appendingPathComponent("Contents/Info.plist")
+        try FileManager.default.createDirectory(at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try PropertyListSerialization.data(fromPropertyList: ["CFBundleShortVersionString": version], format: .xml, options: 0)
+            .write(to: plist)
+        return (app, plist)
+    }
+
+    @Test func copieSurLeDisqueComparee() throws {
+        defer { try? FileManager.default.removeItem(at: dossier) }
+        let (app, plist) = try copie("0.3.6")
+        #expect(Updater.diskCopyIsCurrent(app, version: "0.3.6"))
+        // `Bundle` garderait la version lue la première fois : le fichier, lui, a changé.
+        _ = Bundle(url: app)?.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+        _ = try copie("0.3.7")
+        #expect(!Updater.diskCopyIsCurrent(app, version: "0.3.6"))
+        try Data("illisible".utf8).write(to: plist)
+        #expect(!Updater.diskCopyIsCurrent(app, version: "0.3.6"))
+        try FileManager.default.removeItem(at: plist)
+        #expect(!Updater.diskCopyIsCurrent(app, version: "0.3.6"))
+    }
+
+    /// Paquet déjà remplacé par une autre version : rien n'est téléchargé, même pas un dossier temporaire créé.
+    @Test func copieRemplaceeRienNEstTelecharge() async throws {
+        defer { try? FileManager.default.removeItem(at: dossier) }
+        let tmp = dossier.appendingPathComponent("tmp")
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        let m = UpdateManifest(version: "0.3.8", url: URL(string: "https://127.0.0.1:9/a.zip")!, sha256: "ab",
+                               minimumSystemVersion: "26.0", notes: "")
+        var telechargements = 0
+        let telecharge: (URL, URL) async throws -> Void = { _, _ in telechargements += 1; throw UpdateError.failed("essai") }
+        await #expect(throws: UpdateError.oldCopy) {
+            try await Updater.prepare(m, current: "0.3.6", app: try copie("0.3.7").app, requirement: exigence("x"),
+                                      temporary: tmp, download: telecharge)
+        }
+        #expect(telechargements == 0)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: tmp.path).isEmpty)
+        // Même version sur le disque : le téléchargement a lieu (ici il échoue, et le dossier temporaire est effacé).
+        await #expect(throws: UpdateError.failed("essai")) {
+            try await Updater.prepare(m, current: "0.3.6", app: try copie("0.3.6").app, requirement: exigence("x"),
+                                      temporary: tmp, download: telecharge)
+        }
+        #expect(telechargements == 1)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: tmp.path).isEmpty)
+    }
+
+    // MARK: Relance : le script qui attend la mort de l'ancien processus
+
+    /// Un faux `open` : écrit le chemin reçu à côté de lui ; échoue les `echecs` premières fois.
+    private func fauxOpen(echecs: Int = 0) throws -> URL {
+        try FileManager.default.createDirectory(at: dossier, withIntermediateDirectories: true)
+        let ouvre = dossier.appendingPathComponent("faux open")
+        try Data("""
+        #!/bin/sh
+        d=$(dirname "$0"); n=$(cat "$d/essais" 2>/dev/null || echo 0); echo $((n + 1)) > "$d/essais"
+        [ "$n" -ge \(echecs) ] || exit 1
+        printf '%s' "$1" > "$d/chemin"
+        """.utf8).write(to: ouvre)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: ouvre.path)
+        return ouvre
+    }
+
+    private func script(_ arguments: [String]) throws -> Process {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = arguments
+        try p.run()
+        return p
+    }
+
+    @Test func relanceAttendLaMortDuPid() throws {
+        defer { try? FileManager.default.removeItem(at: dossier) }
+        let ouvre = try fauxOpen(), chemin = dossier.appendingPathComponent("chemin")
+        let ancien = Process()
+        ancien.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        ancien.arguments = ["30"]
+        try ancien.run()
+        defer { if ancien.isRunning { ancien.terminate() } }
+        // Un chemin piégé : collé dans la commande, il serait exécuté.
+        let app = dossier.path + "/Super $(touch \(dossier.path)/pirate) ' \" Down.app"
+        let relance = try script(Updater.relaunchArguments(app: app, pid: ancien.processIdentifier, open: ouvre.path))
+        Thread.sleep(forTimeInterval: 1.5)
+        #expect(!FileManager.default.fileExists(atPath: chemin.path), "rien ne s'ouvre tant que l'ancienne app vit")
+        #expect(relance.isRunning)
+        ancien.terminate()
+        ancien.waitUntilExit()
+        relance.waitUntilExit()
+        #expect(relance.terminationStatus == 0)
+        #expect(try String(contentsOf: chemin, encoding: .utf8) == app)
+        #expect(!FileManager.default.fileExists(atPath: dossier.path + "/pirate"))
+    }
+
+    /// Juste après la fin de l'ancienne app, macOS peut encore refuser de l'ouvrir : on réessaie, sans insister sans fin.
+    @Test func relanceReessaieSiLOuvertureEchoue() throws {
+        defer { try? FileManager.default.removeItem(at: dossier) }
+        let ouvre = try fauxOpen(echecs: 2)
+        let relance = try script(Updater.relaunchArguments(app: "/A.app", pid: 99_999_999, open: ouvre.path))
+        relance.waitUntilExit()
+        #expect(relance.terminationStatus == 0)
+        #expect(try String(contentsOf: dossier.appendingPathComponent("chemin"), encoding: .utf8) == "/A.app")
     }
 
     @Test func versionValideInstallee() async throws {

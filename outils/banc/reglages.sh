@@ -36,6 +36,25 @@ reglages() { # capture la fenêtre des réglages
     [[ -n $w ]] && screencapture -x -o -l $w $sortie/$1.png
 }
 reglages 1-general
+# Le nom de la page, dans la barre de titre, à droite de la barre latérale (200 points) ; rien au-dessus d'elle.
+nom_de_page() { # rend les textes de la barre de titre des réglages
+    local f=($($pilote fenetres SuperDown | awk '$4 == 820 {print $2, $3}' | head -1))
+    $pilote cadres $id '*' | awk -v x=$f[1] -v y=$f[2] '$1 ~ /StaticText|Heading/ && $(NF-2) >= y && $(NF-2) < y + 32 {
+        n = $2; for (i = 3; i <= NF - 4; i++) n = n " " $i; print n, ($(NF-3) >= x + 200 ? "à droite" : "à gauche") }' | sort -u | tr '\n' '|'
+}
+for onglet in General Editor Updates; do
+    $pilote onglet $id $onglet; sleep 0.5
+    verifie "nom de la page au-dessus du panneau : $onglet" "$(nom_de_page)" "$onglet à droite|"
+done
+$pilote onglet $id General; sleep 0.5
+# La fenêtre se déplace encore par sa barre de titre, à gauche comme à droite (une vue SwiftUI dessous peut avaler le clic).
+place_reglages() { $pilote fenetres SuperDown | awk '$4 == 820 {print $2, $3}' | head -1 }
+for dx in 150 500; do
+    p=($(place_reglages))
+    $pilote glisser $((p[1] + dx)) $((p[2] + 16)) $((p[1] + dx + 40)) $((p[2] + 46)); sleep 0.7
+    verifie "barre de titre des réglages (à $dx points du bord) : la fenêtre se déplace" \
+        "$(q=($(place_reglages)); (( q[1] - p[1] > 20 && q[2] - p[2] > 10 )) && echo oui || echo "$p → $q")" "oui"
+done
 textes() { print -n '|'; $pilote ax $id AXStaticText | tr '\n' '|' }
 verifie "General : langue" "$(textes | grep -o '|Language|' | head -1)" "|Language|"
 $pilote onglet $id Editor; sleep 1; reglages 2-editor
@@ -43,8 +62,8 @@ verifie "Editor : taille du texte" "$(textes | grep -o '|Text Size|')" "|Text Si
 verifie "General sans la taille du texte" "$($pilote onglet $id General; sleep 1; textes | grep -c '|Text Size|')" "0"
 $pilote onglet $id Spaces; sleep 1; reglages 3-spaces
 $pilote onglet $id Viewers; sleep 1; reglages 3b-viewers
-verifie "Viewers : les cinq familles" "$($pilote ax $id AXCheckBox | tr '\n' '|')" "Images|PDF|Office Documents|Video and Audio|Text and Code|"
-verifie "Viewers : toutes cochées d'office" "$(for i in 1 2 3 4 5; do $pilote valeur $id AXCheckBox "#$i"; done | tr -d '\n')" "11111"
+verifie "Viewers : les six familles" "$($pilote ax $id AXCheckBox | tr '\n' '|')" "Images|PDF|Office Documents|Video and Audio|Text and Code|Mermaid Diagrams|"
+verifie "Viewers : toutes cochées d'office" "$(for i in 1 2 3 4 5 6; do $pilote valeur $id AXCheckBox "#$i"; done | tr -d '\n')" "111111"
 $pilote presse $id AXCheckBox '#2'; sleep 0.5
 verifie "Viewers : décocher PDF le retient" "$(defaults read $id disabledViewers | tr -d ' \n()')" "pdf"
 $pilote presse $id AXCheckBox '#2'; sleep 0.5
@@ -60,9 +79,31 @@ for nom in "Check for updates" "Notify me when a new version is available" "Last
     verifie "Updates : $nom" "$([[ $t == *"|$nom|"* ]] && echo oui)" "oui"
 done
 verifie "Updates : chaque jour d'office" "$($pilote valeur $id AXPopUpButton '#1')" "Every day"
+# L'état des notifications donné par macOS, et le bouton qui va avec. Jamais « Allow Notifications… » : la question de macOS
+# resterait à l'écran de cet ordinateur.
+boutons() { $pilote ax $id AXButton | grep -xE 'Allow Notifications…|Open System Settings|Send Test Notification' | tr '\n' '|' }
+case $t in
+    *"|Notifications are not allowed yet.|"*) attendu="Allow Notifications…|" ;;
+    *"|Notifications are turned off for SuperDown in System Settings.|"*) attendu="Open System Settings|" ;;
+    *"|Notifications are allowed.|"*) attendu="Send Test Notification|" ;;
+    *"|Notifications are allowed, but macOS does not show them on screen.|"*) attendu="Send Test Notification|Open System Settings|" ;;
+    *) attendu="un des quatre états" ;;
+esac
+verifie "Updates : état des notifications et son bouton" "$(boutons)" "$attendu"
+if [[ $attendu == Send* ]]; then
+    $pilote presse $id AXButton "Send Test Notification"; sleep 2
+    screencapture -x $sortie/4b-notification-essai.png
+    verifie "Updates : essai envoyé sans erreur, état inchangé" "$(boutons)" "$attendu"
+elif [[ $attendu == Open* ]] && ! pgrep -x "System Settings" >/dev/null; then
+    $pilote presse $id AXButton "Open System Settings"; sleep 4
+    screencapture -x $sortie/4b-reglages-systeme.png
+    verifie "Updates : System Settings s'ouvre" "$(pgrep -x 'System Settings' >/dev/null && echo oui)" "oui"
+    pkill -x "System Settings"; sleep 1
+    open -a $app; sleep 1
+fi
 
 # General : Appearance. Le fond de la page (fenêtre du document, 900 points de large) suit le réglage, lu au
-# lancement ou changé dans les réglages ; en clair, le gris doux #EAEAE8.
+# lancement ou changé dans les réglages ; en clair, le blanc à peine cassé #F8F8F7.
 page() { # capture la page et rend la couleur de son fond, en bas à droite
     local w=$($pilote fenetres SuperDown | awk '$4 == 900 {print $1}' | head -1)
     screencapture -x -o -l $w $sortie/$1.png; $pilote pixel $sortie/$1.png 0.9 0.9
@@ -72,7 +113,7 @@ proche() { # couleur obtenue, attendue : écart de 4 au plus par canal (conversi
 }
 sombre() { [[ $1 == [0-3]* ]] && echo sombre || echo "clair ($1)" }
 defaults write $id appearance light; ouvre $f
-verifie "Appearance Light au lancement : fond #EAEAE8" "$(proche $(page 5-clair) EAEAE8)" "EAEAE8"
+verifie "Appearance Light au lancement : fond #F8F8F7" "$(proche $(page 5-clair) F8F8F7)" "F8F8F7"
 defaults write $id appearance dark; ouvre $f
 verifie "Appearance Dark au lancement : fond sombre" "$(sombre $(page 6-sombre))" "sombre"
 $pilote touche 43 cmd; sleep 2
@@ -83,7 +124,7 @@ done
 boutons() { print -n '|'; $pilote ax $id AXButton | tr '\n' '|'; }
 verifie "General : bouton Make SuperDown the Default présent" "$([[ $(boutons) == *'|Make SuperDown the Default for .md Files|'* || $t == *'|SuperDown is the default app for .md files|'* ]] && echo oui)" "oui"
 $pilote presse $id AXPopUpButton '#2'; sleep 1; $pilote presse $id AXMenuItem Light; sleep 1
-verifie "Appearance Light dans les réglages : fond #EAEAE8 tout de suite" "$(proche $(page 7-clair-en-direct) EAEAE8)" "EAEAE8"
+verifie "Appearance Light dans les réglages : fond #F8F8F7 tout de suite" "$(proche $(page 7-clair-en-direct) F8F8F7)" "F8F8F7"
 verifie "réglage enregistré" "$(defaults read $id appearance)" "light"
 $pilote presse $id AXPopUpButton '#3'; sleep 1; $pilote presse $id AXMenuItem Dark; sleep 1
 verifie "App Icon Dark enregistré" "$(defaults read $id appIconStyle)" "dark"

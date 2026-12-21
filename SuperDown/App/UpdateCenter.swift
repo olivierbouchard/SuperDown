@@ -1,5 +1,6 @@
 import AppKit
 import SuperDownCore
+import SuperDownSpace
 import UserNotifications
 
 /// Les réglages des mises à jour (onglet Updates).
@@ -35,6 +36,7 @@ extension UpdateError: @retroactive LocalizedError {
         case .unsigned: L("This copy of SuperDown is not signed: it cannot update itself.")
         case .failed(let detail): detail
         case .notConfigured: L("This copy of SuperDown was built without an update address.")
+        case .oldCopy: L("SuperDown was replaced on this Mac since it was opened. Quit SuperDown and open it again, then check for updates.")
         }
     }
 }
@@ -50,6 +52,8 @@ final class UpdateCenter: NSObject, UNUserNotificationCenterDelegate {
     private(set) var available: UpdateManifest?
     private(set) var busy = false
     private(set) var lastCheck = UpdatePreferences.lastCheck
+    /// L'autorisation de macOS, montrée dans l'onglet Updates.
+    let notifications = NotificationPermission(backend: .system)
     @ObservationIgnored private var started = false
 
     func start() {
@@ -150,30 +154,21 @@ final class UpdateCenter: NSObject, UNUserNotificationCenterDelegate {
             alert(L("The update was not installed"), error.localizedDescription)
             return
         }
-        let relaunch = Process()
-        relaunch.executableURL = URL(fileURLWithPath: "/bin/sh")
-        relaunch.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\"", Bundle.main.bundlePath]
-        try? relaunch.run()
-        NSApp.terminate(nil)
+        Relauncher.shared.relaunch()
     }
 
     /// Notification d'une version trouvée en arrière-plan, une seule fois par version.
     private func notify(_ manifest: UpdateManifest) async {
         guard UpdatePreferences.notify, UserDefaults.standard.string(forKey: "updateNotified") != manifest.version else { return }
         UserDefaults.standard.set(manifest.version, forKey: "updateNotified")
-        let center = UNUserNotificationCenter.current()
-        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        let granted = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+        notifications.refresh() // la personne vient peut-être de répondre, réglages ouverts
+        guard granted == true else { return }
         let content = UNMutableNotificationContent()
         content.title = String(format: L("SuperDown %@ is available"), manifest.version)
         content.body = L("Click to install it.")
         content.userInfo = ["update": manifest.version]
-        let previous = await center.deliveredNotifications().map(\.request.identifier)
-        // Un identifiant neuf à chaque fois : sinon macOS n'affiche pas de bannière (leçon d’une autre app).
-        try? await center.add(UNNotificationRequest(identifier: "superdown:" + UUID().uuidString, content: content, trigger: nil))
-        Task.detached {
-            try? await Task.sleep(for: .seconds(8))
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: previous)
-        }
+        try? await NotificationSender.send(content, replacing: { _ in true })
     }
 
     /// Clic sur la notification : proposer l'installation.

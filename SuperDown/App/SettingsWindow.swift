@@ -21,9 +21,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         let hosting = NSHostingController(rootView: SettingsView())
         hosting.sizingOptions = []
         let window = NSWindow(contentViewController: hosting)
+        // Le nom de la fenêtre reste pour macOS (menu Window, VoiceOver), sans être dessiné : à sa place, le nom de la
+        // page choisie, au-dessus du panneau (`SettingsPageTitle`), comme dans System Settings.
         window.title = L("SuperDown Settings")
-        window.styleMask = [.titled, .closable]
-        window.setContentSize(NSSize(width: 820, height: 640))
+        window.styleMask = [.titled, .closable, .fullSizeContentView]
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.setContentSize(NSSize(width: 820, height: 640 + SettingsPageTitle.height))
         window.isReleasedWhenClosed = false
         window.delegate = delegate
         window.center()
@@ -47,14 +51,6 @@ enum AppLanguage {
     static func set(_ code: String) {
         if code.isEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
         else { UserDefaults.standard.set([code], forKey: "AppleLanguages") }
-    }
-
-    static func relaunch() {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\"", Bundle.main.bundlePath]
-        try? process.run()
-        NSApp.terminate(nil)
     }
 }
 
@@ -221,6 +217,30 @@ private struct SettingsView: View {
             case .updates: UpdatesTab(model: model)
             }
         }
+        // La barre de titre (transparente) est comptée ici, une fois pour toutes (guide, chapitre 8).
+        .padding(.top, SettingsPageTitle.height)
+        .overlay(alignment: .topTrailing) { SettingsPageTitle(title: selection.tab.title) }
+        .ignoresSafeArea()
+    }
+}
+
+/// Le nom de la page choisie dans la barre de titre, au-dessus du panneau, comme dans System Settings ; rien au-dessus
+/// de la barre latérale. Dans la police du titre d'une fenêtre, estompé avec elle.
+private struct SettingsPageTitle: View {
+    /// La hauteur d'une barre de titre sans barre d'outils.
+    static let height: CGFloat = 32
+    let title: String
+    @Environment(\.appearsActive) private var appearsActive
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(appearsActive ? .primary : .tertiary)
+            .lineLimit(1)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 16) // le bord du panneau
+            .frame(width: SettingsShell<SuperDownSettingsTab, EmptyView>.paneWidth, height: Self.height, alignment: .leading)
+            .allowsHitTesting(false) // la fenêtre se traîne encore par là
     }
 }
 
@@ -241,7 +261,7 @@ private struct GeneralTab: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button(L("Relaunch Now")) { AppLanguage.relaunch() }
+                        Button(L("Relaunch Now")) { Relauncher.shared.relaunch() }
                             .controlSize(.small)
                     }
                 }
@@ -528,6 +548,7 @@ private struct UpdatesTab: View {
                     SettingToggle(L("Notify me when a new version is available"),
                                   detail: L("macOS asks once for permission to show notifications."),
                                   isOn: $model.updateNotify)
+                    NotificationPermissionRow(permission: center.notifications)
                     LabeledContent {
                         HStack {
                             if center.busy { ProgressView().controlSize(.small) }

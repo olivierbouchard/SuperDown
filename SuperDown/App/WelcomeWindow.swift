@@ -266,7 +266,7 @@ private struct WelcomeStep: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L("SuperDown is a markdown editor that hides the symbols while you write. Every page is a plain .md file."))
             Text(L("This assistant sets up the language, your first Space and how your pages look. You can change everything later in Settings."))
-            Picker(L("Language"), selection: Binding(get: { model.language }, set: { new in
+            SettingPicker(L("Language"), selection: Binding(get: { model.language }, set: { new in
                 model.language = new
                 AppLanguage.set(new)
             })) {
@@ -281,7 +281,7 @@ private struct WelcomeStep: View {
                     Text(L("The new language applies the next time SuperDown opens."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Button(L("Relaunch Now")) { AppLanguage.relaunch() }
+                    Button(L("Relaunch Now")) { Relauncher.shared.relaunch() }
                         .controlSize(.small)
                 }
             }
@@ -295,7 +295,7 @@ private struct SpaceStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L("A Space is a folder of pages. Choose your first one."))
-            Picker(L("First Space"), selection: $model.spaceChoice) {
+            SettingPicker(L("First Space"), selection: $model.spaceChoice) {
                 if model.hasSpaces {
                     Text(L("Keep my current Spaces")).tag(WelcomeModel.SpaceChoice.keep)
                 }
@@ -333,7 +333,7 @@ private struct EditorStep: View {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 12) {
                 GridRow {
                     Text(L("Font"))
-                    Picker(L("Font"), selection: $settings.font) {
+                    SettingPicker(L("Font"), selection: $settings.font) {
                         Text(L("Default")).tag(EditorFont.default)
                         Text(L("Serif")).tag(EditorFont.serif)
                         Text(L("Mono")).tag(EditorFont.mono)
@@ -344,7 +344,7 @@ private struct EditorStep: View {
                 }
                 GridRow {
                     Text(L("Width"))
-                    Picker(L("Width"), selection: $settings.fullWidth) {
+                    SettingPicker(L("Width"), selection: $settings.fullWidth) {
                         Text(L("Normal")).tag(false)
                         Text(L("Full Width")).tag(true)
                     }

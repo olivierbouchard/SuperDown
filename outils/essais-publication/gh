@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Faux `gh` pour outils/tester-publication.sh : jamais GitHub. Les releases sont des dossiers de $FAUX_GH :
+#   $FAUX_GH/<étiquette>/{brouillon,notes.md,fichiers/}   $FAUX_GH/derniere (étiquette marquée la plus récente)
+# Sous-commandes imitées : auth status, release view|create|upload|download|edit (celles de outils/release-github.sh
+# et outils/publier.sh). FAUX_GH_ABIME=<nom> : l'envoi de ce fichier arrive tronqué (envoi coupé).
+set -euo pipefail
+racine=${FAUX_GH:?FAUX_GH manque}
+mkdir -p "$racine"
+echo "gh $*" >> "$racine/journal"
+case "$1 ${2:-}" in
+  "auth status") exit 0 ;;
+  "release view")
+    r="$racine/$3"; [ -d "$r" ] || exit 1
+    case "$*" in
+      *"--json assets"*) ls "$r/fichiers" 2>/dev/null || true ;;
+      *"--json isDraft"*) [ -f "$r/brouillon" ] && echo true || echo false ;;
+    esac ;;
+  "release create")
+    r="$racine/$3"; mkdir -p "$r/fichiers"; touch "$r/brouillon"
+    shift 3
+    while [ $# -gt 0 ]; do case "$1" in --notes-file) cp "$2" "$r/notes.md"; shift 2 ;; *) shift ;; esac; done ;;
+  "release upload")
+    cible="$racine/$3/fichiers/$(basename "$6")"
+    if [ "$(basename "$6")" = "${FAUX_GH_ABIME:-}" ]; then head -c 10 "$6" > "$cible"; else cp "$6" "$cible"; fi ;;
+  "release download")
+    r="$racine/$3"; shift 3; motif= dossier=
+    while [ $# -gt 0 ]; do case "$1" in -p) motif=$2; shift 2 ;; -D) dossier=$2; shift 2 ;; *) shift ;; esac; done
+    mkdir -p "$dossier"; cp "$r/fichiers/$motif" "$dossier/" ;;
+  "release edit")
+    rm -f "$racine/$3/brouillon"
+    case "$*" in *--latest*) echo "$3" > "$racine/derniere" ;; esac ;;
+  *) echo "faux gh : commande inconnue : $*" >&2; exit 2 ;;
+esac

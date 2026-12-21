@@ -36,13 +36,34 @@ manifeste_config=$(sed -nE 's#^SUPERDOWN_UPDATE_URL *= *##p' Local.xcconfig 2>/d
 [[ $manifeste_config == "$manifeste_attendu" ]] || {
     echo "Local.xcconfig : SUPERDOWN_UPDATE_URL vaut « $manifeste_config », attendu « https:/\$()/${manifeste_attendu#https://} »."
     exit 1 }
+# L'identifiant selon le rôle (Q241) : une version ordinaire porte io.github.<compte>.superdown, tiré du dépôt
+# GitHub ; une version pont garde un autre identifiant et accepte celui-là comme suivant. Sinon une erreur de
+# Local.xcconfig publierait la mauvaise app.
+reglage() { sed -nE "s#^$1 *= *##p" Local.xcconfig 2>/dev/null | tail -1 | sed -E 's#[[:space:]]+$##' }
+identifiant=$(reglage SUPERDOWN_BUNDLE_ID)
+successeur=$(reglage SUPERDOWN_SUCCESSOR_BUNDLE_ID)
+nouvel_identifiant="io.github.${(L)github_depot%%/*}.superdown"
+if [[ -n $successeur ]]; then
+    [[ $successeur == "$nouvel_identifiant" && $identifiant != "$nouvel_identifiant" ]] || {
+        echo "Local.xcconfig : une version pont va d'un ancien identifiant à $nouvel_identifiant" \
+             "(ici « $identifiant » vers « $successeur ») : rien n'est fait."; exit 1 }
+else
+    [[ $identifiant == "$nouvel_identifiant" ]] || {
+        echo "Local.xcconfig : SUPERDOWN_BUNDLE_ID vaut « $identifiant », attendu $nouvel_identifiant" \
+             "(ou SUPERDOWN_SUCCESSOR_BUNDLE_ID pour une version pont) : rien n'est fait."; exit 1 }
+fi
 gh auth status > /dev/null 2>&1 || { echo "gh n'est pas connecté à GitHub (gh auth login) : rien n'est fait."; exit 1 }
+# Même comparaison que l'app (Updater.isNewer) : nombre par nombre, un nombre manquant compte pour 0 (« 0.9.0 » n'est
+# pas plus récente que « 0.9 » : les apps ne la verraient pas).
+actuelle=$(sed -n 's/^SUPERDOWN_VERSION = //p' Config/Version.xcconfig)
+python3 -c 'import sys
+a, b = ([int(x) for x in v.split(".")] for v in sys.argv[1:])
+n = max(len(a), len(b))
+sys.exit(0 if a + [0] * (n - len(a)) > b + [0] * (n - len(b)) else 1)' "$version" "$actuelle" \
+    || { echo "La version $version n'est pas plus récente que $actuelle : rien n'est fait."; exit 1 }
 [[ ${PUBLIER_A_BLANC:-} == 1 ]] && { echo "À blanc : GitHub $github_depot, manifeste $manifeste_attendu${serveur:+, pont vers l'ancien serveur} (rien n'est fait)."; exit 0 }
 
 [[ -z $(git status --porcelain) ]] || { echo "Le dépôt a des changements non committés : committer d'abord."; exit 1 }
-actuelle=$(sed -n 's/^SUPERDOWN_VERSION = //p' Config/Version.xcconfig)
-[[ $(printf "%s\n%s\n" "$actuelle" "$version" | sort -V | tail -1) == "$version" && "$version" != "$actuelle" ]] \
-    || { echo "La version $version n'est pas plus récente que $actuelle."; exit 1 }
 
 echo "== Vérifications"
 resultats=$(cd Packages/SuperDownKit && swift test 2>&1 | grep -E "Test run with" || true)
@@ -74,6 +95,8 @@ zip=build.noindex/distribution/SuperDown-$version.zip
 dmg=build.noindex/distribution/SuperDown-$version.dmg
 [[ $(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" build.noindex/SuperDown.app/Contents/Info.plist) == $version ]] \
     || { echo "L'app compilée n'est pas en version $version."; exit 1 }
+[[ $(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" build.noindex/SuperDown.app/Contents/Info.plist) == "$identifiant" ]] \
+    || { echo "L'app compilée n'a pas l'identifiant $identifiant de Local.xcconfig : publication arrêtée."; exit 1 }
 [[ $(/usr/libexec/PlistBuddy -c "Print :SuperDownUpdateURL" build.noindex/SuperDown.app/Contents/Info.plist) == $manifeste_attendu ]] \
     || { echo "L'app compilée n'annonce pas $manifeste_attendu (clé SuperDownUpdateURL) : publication arrêtée."; exit 1 }
 # Rien de privé dans l'app publiée : le compte GitHub du dépôt public est permis ; dans une version pont (Q225),

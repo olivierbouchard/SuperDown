@@ -45,6 +45,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     func applicationWillTerminate(_ notification: Notification) {
         // Version pont (Q225) : les préférences du moment passent à l'identifiant suivant.
         SuccessorBridge.handOver()
+        // Mise à jour ou changement de langue : rouvrir l'app, maintenant qu'il est sûr qu'elle quitte.
+        Relauncher.shared.reopenIfRequested()
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
@@ -62,7 +64,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Le texte de chaque page doit être en sûreté avant de quitter (ENR-1, Q94) : sinon une alerte, et l'app
         // attend la réponse.
-        SpaceWindows.shared.shouldTerminate { sender.reply(toApplicationShouldTerminate: $0) }
+        // La personne reste : une relance demandée est oubliée (le ⌘Q suivant ne rouvrira pas l'app).
+        let reply = SpaceWindows.shared.shouldTerminate { ok in
+            if !ok { Relauncher.shared.cancel() }
+            sender.reply(toApplicationShouldTerminate: ok)
+        }
+        if reply == .terminateCancel { Relauncher.shared.cancel() }
+        return reply
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

@@ -25,6 +25,8 @@ public enum UpdateError: Error, Equatable {
     case checksum, signature(String), notNewer, notFound, unsigned, failed(String)
     /// Cette copie a été compilée sans adresse de mises à jour (clé `SuperDownUpdateURL` vide).
     case notConfigured
+    /// L'app sur le disque n'est plus celle qui tourne (mise à jour déjà posée, ou app déplacée) : quitter et rouvrir.
+    case oldCopy
 }
 
 /// Les mises à jour automatiques, sur le modèle de deux autres apps (guide des apps du propriétaire, chapitre 6).
@@ -56,9 +58,42 @@ public enum Updater {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
-    /// « 0.10.0 » est plus récente que « 0.9.1 » (comparaison des nombres, pas des caractères).
+    /// « 0.10.0 » est plus récente que « 0.9.1 » : nombre par nombre, un nombre manquant compte pour 0 (« 1.0 » et
+    /// « 1.0.0 » sont la même version). Même règle dans `outils/publier.sh`.
     public static func isNewer(_ candidate: String, than current: String) -> Bool {
-        candidate.compare(current, options: .numeric) == .orderedDescending
+        let a = versionNumbers(candidate), b = versionNumbers(current)
+        for i in 0..<max(a.count, b.count) {
+            let x = i < a.count ? a[i] : 0, y = i < b.count ? b[i] : 0
+            if x != y { return x > y }
+        }
+        return false
+    }
+
+    /// Les nombres d'une version (« 0.1.18 » → [0, 1, 18]) ; une partie qui n'est pas un nombre compte pour 0.
+    static func versionNumbers(_ version: String) -> [Int] {
+        version.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: ".", omittingEmptySubsequences: false)
+            .map { Int($0) ?? 0 }
+    }
+
+    /// L'app `app` sur le disque est-elle encore en version `version` ? Le fichier est lu directement : `Bundle` peut
+    /// garder en mémoire la version de la copie qui tourne. Illisible ou absente : non.
+    public static func diskCopyIsCurrent(_ app: URL, version: String) -> Bool {
+        let plist = app.appendingPathComponent("Contents/Info.plist")
+        guard let data = try? Data(contentsOf: plist),
+              let infos = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let onDisk = infos["CFBundleShortVersionString"] as? String else { return false }
+        return onDisk == version
+    }
+
+    /// Les arguments de `/bin/sh` qui rouvrent `app` une fois le processus `pid` mort. Le chemin et le PID passent en
+    /// paramètres du shell, jamais dans le texte de la commande. Juste après la fin de l'ancienne app, macOS peut
+    /// encore refuser l'ouverture : cinq essais, une seconde entre deux.
+    public static func relaunchArguments(app: String, pid: Int32, open: String = "/usr/bin/open") -> [String] {
+        ["-c", """
+        while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+        for essai in 1 2 3 4 5; do "$2" "$0" && exit 0; sleep 1; done
+        exit 1
+        """, app, "\(pid)", open]
     }
 
     /// Le manifeste annonce une version à installer : plus récente, et pour ce macOS (`system` : « 26.4.1 »).
@@ -99,21 +134,34 @@ public enum Updater {
     // MARK: Télécharger et contrôler
 
     /// Télécharge le zip (avec curl : pas de marque de quarantaine, donc pas d'alerte de Gatekeeper), contrôle
-    /// l'empreinte, décompresse, contrôle la version et la signature, et renvoie la nouvelle app.
-    public static func prepare(_ manifest: UpdateManifest, current: String = currentVersion) async throws -> URL {
-        let requirement = try designatedRequirementOfThisApp()
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(tempPrefix + UUID().uuidString)
+    /// l'empreinte, décompresse, contrôle la version et la signature, et renvoie la nouvelle app. Si l'app sur le
+    /// disque n'est déjà plus celle qui tourne, rien n'est téléchargé (`UpdateError.oldCopy`).
+    public static func prepare(_ manifest: UpdateManifest) async throws -> URL {
+        try await prepare(manifest, current: currentVersion, app: Bundle.main.bundleURL)
+    }
+
+    /// `requirement` (par défaut : celle de l'app qui tourne), `temporary` et `download` : remplacés dans les tests.
+    static func prepare(_ manifest: UpdateManifest, current: String, app: URL, requirement: SecRequirement? = nil,
+                        temporary: URL = FileManager.default.temporaryDirectory,
+                        download: (URL, URL) async throws -> Void = { try await downloadZip($0, to: $1) }) async throws -> URL {
+        guard diskCopyIsCurrent(app, version: current) else { throw UpdateError.oldCopy }
+        let requirement = try requirement ?? designatedRequirementOfThisApp()
+        let folder = temporary.appendingPathComponent(tempPrefix + UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         do {
             let zip = folder.appendingPathComponent("SuperDown.zip")
-            _ = try await run("/usr/bin/curl", ["-sS", "--fail", "-L", "--max-time", "300", "--proto", "=https",
-                                                "--proto-redir", "=https", "-o", zip.path, manifest.url.absoluteString])
+            try await download(manifest.url, zip)
             return try await unpack(zip, expecting: manifest.sha256, current: current, requirement: requirement,
                                     into: folder.appendingPathComponent("contents"))
         } catch {
             try? FileManager.default.removeItem(at: folder)
             throw error
         }
+    }
+
+    private static func downloadZip(_ url: URL, to zip: URL) async throws {
+        _ = try await run("/usr/bin/curl", ["-sS", "--fail", "-L", "--max-time", "300", "--proto", "=https",
+                                            "--proto-redir", "=https", "-o", zip.path, url.absoluteString])
     }
 
     /// Le zip téléchargé : empreinte, décompression, version plus récente, signature. Rend la nouvelle app.

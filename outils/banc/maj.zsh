@@ -9,6 +9,7 @@ app=$ici/SuperDown.app; pilote=$ici/pilote; r=$ici/resultats
 rm -rf $r; mkdir -p $r
 id=$(defaults read $app/Contents/Info.plist CFBundleIdentifier)
 version() { /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" $app/Contents/Info.plist }
+pids() { pgrep -x SuperDown | tr '\n' ' ' | sed 's/ $//' }
 echec=()
 rate() { echo "ÉCHEC : $1" | tee -a $r/maj.txt; echec+=("$1"); }
 avant=$(version)
@@ -26,6 +27,7 @@ message=$($pilote ax $id AXStaticText | grep -E "is available|up to date|Could n
 echo "message : $message" | tee -a $r/maj.txt
 screencapture -x $r/proposition.png
 if [[ $message == *"is available"* ]]; then
+    pid_avant=$(pids)
     $pilote presse $id AXButton "Install and Relaunch" || rate "« Install and Relaunch » introuvable ou sans effet"
     for i in $(seq 1 90); do [[ $(version) != $avant ]] && break; sleep 1; done
     [[ $(version) != $avant ]] || rate "version inchangée ($avant) 90 s après l'installation"
@@ -43,9 +45,14 @@ if [[ $message == *"is available"* ]]; then
             question=oui; screencapture -x $r/question-reouverture.png
             $pilote presse $id AXButton "$bouton"
         fi
-        pgrep -x SuperDown >/dev/null && (( $(restants) == 0 )) && break
+        [[ $(pids) != $pid_avant ]] && pgrep -x SuperDown >/dev/null && (( $(restants) == 0 )) && break
         sleep 1
     done
+    # « L'app tourne » ne suffit pas : l'ancienne version, restée ouverte depuis son paquet remplacé, tourne aussi.
+    pid_apres=$(pids)
+    echo "processus : $pid_avant → ${pid_apres:-aucun}" | tee -a $r/maj.txt
+    [[ $pid_apres != $pid_avant ]] || rate "même processus après la mise à jour ($pid_avant) : l'ancienne version tourne encore"
+    [[ $pid_apres != *' '* ]] || rate "plusieurs SuperDown ouverts après la mise à jour ($pid_apres)"
     sleep 2
     screencapture -x $r/apres.png
     echo "après : $(version) ; SuperDown $(pgrep -x SuperDown >/dev/null && echo relancée || echo arrêtée)" | tee -a $r/maj.txt

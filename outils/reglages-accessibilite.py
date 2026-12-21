@@ -5,10 +5,17 @@ import re
 import sys
 
 settings = Path('SuperDown/App/SettingsWindow.swift').read_text()
+welcome = Path('SuperDown/App/WelcomeWindow.swift').read_text()
 rows_path = Path('SuperDown/App/SettingRows.swift')
 errors = []
-if re.search(r'(?<![\w])(?:Picker|Toggle)\s*\(', settings):
-    errors.append('Les formulaires utilisent un Picker ou Toggle direct')
+for name, source in (('SettingsWindow.swift', settings), ('WelcomeWindow.swift', welcome)):
+    if re.search(r'(?<!\w)(?:Picker|Toggle)\s*[({]', source):
+        errors.append(name + ' utilise un Picker ou Toggle direct')
+if 'SettingsPageTitle(title: selection.tab.title)' not in settings or 'window.titleVisibility = .hidden' not in settings \
+        or 'window.title = L("SuperDown Settings")' not in settings:
+    errors.append('Les réglages montrent le nom de la page, et la fenêtre garde son nom sans le dessiner')
+if not re.search(r'isOn: \$model\.updateNotify\)\n\s*NotificationPermissionRow\(', settings):
+    errors.append("L'onglet Updates montre l'état des notifications sous « Notify me when a new version is available »")
 if not rows_path.exists():
     errors.append('Les composants communs manquent')
 else:

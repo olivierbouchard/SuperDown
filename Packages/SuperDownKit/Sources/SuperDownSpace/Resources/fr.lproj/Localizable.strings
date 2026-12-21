@@ -105,3 +105,13 @@
 "Show the Markdown text as it is in the file (⌃⌘M)" = "Afficher le texte markdown tel qu’il est dans le fichier (⌃⌘M)";
 
 "Diagram" = "Diagramme";
+
+"Notifications are not allowed yet." = "Les notifications ne sont pas encore autorisées.";
+"Notifications are turned off for SuperDown in System Settings." = "Les notifications de SuperDown sont désactivées dans Réglages Système.";
+"Notifications are allowed." = "Les notifications sont autorisées.";
+"Notifications are allowed, but macOS does not show them on screen." = "Les notifications sont autorisées, mais macOS ne les affiche pas à l’écran.";
+"Allow Notifications…" = "Autoriser les notifications…";
+"Open System Settings" = "Ouvrir Réglages Système";
+"Send Test Notification" = "Envoyer une notification d’essai";
+"Answer the question macOS is asking at the top right of the screen." = "Répondez à la question que macOS pose en haut à droite de l’écran.";
+"Notifications work. You will see one like this when a new version is available." = "Les notifications fonctionnent. Vous en verrez une comme celle-ci quand une nouvelle version sera disponible.";

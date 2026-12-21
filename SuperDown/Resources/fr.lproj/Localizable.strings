@@ -145,6 +145,7 @@
 "SuperDown %@ is available" = "SuperDown %@ est disponible";
 "You have version %@." = "Vous avez la version %@.";
 "Install and Relaunch" = "Installer et relancer";
+"SuperDown was replaced on this Mac since it was opened. Quit SuperDown and open it again, then check for updates." = "SuperDown a été remplacé sur ce Mac depuis son ouverture. Quittez et rouvrez SuperDown, puis recherchez les mises à jour.";
 "Later" = "Plus tard";
 "The update was not installed" = "La mise à jour n’a pas été installée";
 "Click to install it." = "Cliquez pour l’installer.";
